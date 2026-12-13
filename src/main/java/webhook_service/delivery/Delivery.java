@@ -60,14 +60,75 @@ public class Delivery {
         this.updatedAt = now;
     }
 
-    public UUID getId() {return id;}
-    public UUID getEventId() {return eventId;}
-    public UUID getEndpointId() {return endpointId;}
-    public DeliveryStatus getStatus() {return status;}
-    public int getAttemptCount() {return attemptCount;}
-    public Instant getNextAttemptAt() {return nextAttemptAt;}
-    public Instant getLockedAt() {return lockedAt;}
-    public String getLastError() {return lastError;}
-    public Instant getCreatedAt() {return createdAt;}
-    public Instant getUpdatedAt() {return updatedAt;}
+    public UUID getId() {
+        return id;
+    }
+
+    public UUID getEventId() {
+        return eventId;
+    }
+
+    public UUID getEndpointId() {
+        return endpointId;
+    }
+
+    public DeliveryStatus getStatus() {
+        return status;
+    }
+
+    public int getAttemptCount() {
+        return attemptCount;
+    }
+
+    public Instant getNextAttemptAt() {
+        return nextAttemptAt;
+    }
+
+    public Instant getLockedAt() {
+        return lockedAt;
+    }
+
+    public String getLastError() {
+        return lastError;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public Instant getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void markInFlight() {
+        Instant now = Instant.now();
+        this.status = DeliveryStatus.IN_FLIGHT;
+        this.lockedAt = now;
+        this.updatedAt = now;
+    }
+
+    public void markSucceeded() {
+        this.status = DeliveryStatus.SUCCEEDED;
+        this.attemptCount++;
+        this.lockedAt = null;
+        this.lastError = null;
+        this.updatedAt = Instant.now();
+    }
+
+    public void scheduleRetry(Instant nextAttemptAt, String error) {
+        this.status = DeliveryStatus.PENDING;
+        this.attemptCount++;
+        this.nextAttemptAt = nextAttemptAt;
+        this.lockedAt = null;
+        this.lastError = error;
+        this.updatedAt = Instant.now();
+    }
+
+    public void markDead(String error) {
+        this.status = DeliveryStatus.DEAD;
+        this.attemptCount++;
+        this.lockedAt = null;
+        this.lastError = error;
+        this.updatedAt = Instant.now();
+    }
 }
