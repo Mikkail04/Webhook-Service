@@ -74,7 +74,7 @@ public class DeliveryProcessor {
         if (delivery.getAttemptCount() + 1 >= MAX_ATTEMPTS) {
             delivery.markDead(error);
         } else {
-            delivery.scheduleRetry(Instant.now().plusSeconds(30), error);
+            delivery.scheduleRetry(Instant.now().plus(Backoff.delayAfter(delivery.getAttemptCount() + 1)), error);
         }
     }
 }

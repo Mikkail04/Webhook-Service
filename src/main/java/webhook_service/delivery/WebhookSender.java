@@ -35,11 +35,27 @@ public class WebhookSender {
             Thread.currentThread().interrupt();
             return new SendResult(null, elapsedMs(start), "interrupted");
         } catch (Exception e) {
-            return new SendResult(null, elapsedMs(start), e.getClass().getSimpleName() + ": " + e.getMessage());
+            return new SendResult(null, elapsedMs(start), describe(e));
         }
     }
 
     private static long elapsedMs(long startNanos) {
         return (System.nanoTime() - startNanos) / 1_000_000;
+    }
+
+    private static String describe(Throwable e) {
+        StringBuilder text = new StringBuilder(e.getClass().getSimpleName());
+        if (e.getMessage() != null) {
+            text.append(": ").append(e.getMessage());
+        }
+        Throwable cause = e.getCause();
+        if (cause != null && cause != e) {
+            text.append(" (cause: ").append(cause.getClass().getSimpleName());
+            if (cause.getMessage() != null) {
+                text.append(": ").append(cause.getMessage());
+            }
+            text.append(")");
+        }
+        return text.toString();
     }
 }
