@@ -44,17 +44,19 @@ public class WebhookSender {
     }
 
     private static String describe(Throwable e) {
-        StringBuilder text = new StringBuilder(e.getClass().getSimpleName());
-        if (e.getMessage() != null) {
-            text.append(": ").append(e.getMessage());
-        }
-        Throwable cause = e.getCause();
-        if (cause != null && cause != e) {
-            text.append(" (cause: ").append(cause.getClass().getSimpleName());
-            if (cause.getMessage() != null) {
-                text.append(": ").append(cause.getMessage());
+        StringBuilder text = new StringBuilder();
+        Throwable current = e;
+        int depth = 0;
+        while (current != null && depth < 5) {
+            if (depth > 0) {
+                text.append(" <- ");
             }
-            text.append(")");
+            text.append(current.getClass().getSimpleName());
+            if (current.getMessage() != null) {
+                text.append(": ").append(current.getMessage());
+            }
+            current = current.getCause() == current ? null : current.getCause();
+            depth++;
         }
         return text.toString();
     }

@@ -131,4 +131,16 @@ public class Delivery {
         this.lastError = error;
         this.updatedAt = Instant.now();
     }
+
+    public void requeue() {
+        if (status != DeliveryStatus.DEAD) {
+            throw new IllegalStateException("only DEAD deliveries can be requeued");
+        }
+        Instant now = Instant.now();
+        this.status = DeliveryStatus.PENDING;
+        this.attemptCount = 0;
+        this.nextAttemptAt = now;
+        this.lockedAt = null;
+        this.updatedAt = now;
+    }
 }

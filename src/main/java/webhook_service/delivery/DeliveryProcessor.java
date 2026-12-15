@@ -24,7 +24,7 @@ public class DeliveryProcessor {
     private final EndpointRepository endpointRepository;
     private final ObjectMapper objectMapper;
 
-    private static final int MAX_ATTEMPTS = 5;
+    static final int MAX_ATTEMPTS = 5;
 
     public DeliveryProcessor(DeliveryRepository deliveryRepository,
             DeliveryAttemptRepository attemptRepository,
