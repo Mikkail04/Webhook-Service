@@ -14,6 +14,8 @@ public interface DeliveryRepository extends JpaRepository<Delivery, UUID> {
 
     List<Delivery> findByEventId(UUID eventId);
 
+    long countByStatus(DeliveryStatus status);
+
     List<Delivery> findByStatus(DeliveryStatus status, Pageable pageable);
 
     @Query(value = """
